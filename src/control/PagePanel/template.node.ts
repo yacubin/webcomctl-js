@@ -54,6 +54,7 @@ export const PSNTLIST_CLASS: string = representClassNames("PagePanel-PSNTLIST_CL
 export const PSNTTEXT_CLASS: string = representClassNames("PagePanel-PSNTTEXT_CLASS");
 export const PSNTACTV_CLASS: string = representClassNames("PagePanel-PSNTACTV_CLASS");
 export const MENUARROW_CLASS: string = representClassNames("PagePanel-MENUARROW_CLASS");
+export const MENUDISABLED_CLASS: string = representClassNames("PagePanel-MENUDISABLED_CLASS");
 
 export const ROOT_HTML = `
 <span class="${ROOT_CLASS}" draggable="false">
@@ -319,7 +320,7 @@ ${DARKMODE_SELECTOR_VALUE}
 .${CTSHOW_CLASS} .${MENUSTYLE3_CLASS}
 {
   display: grid;
-  grid-template-columns: 60px 60px;
+  grid-template-columns: 72px 72px;
   width: auto;
 }
 
@@ -340,6 +341,11 @@ ${DARKMODE_SELECTOR_VALUE}
 {
   width: 50px;
   font-size: 12px;
+}
+
+.${CTSHOW_CLASS} .${MENUSTYLE3_CLASS} > li > span
+{
+  width: 62px;
 }
 
 .${MENUSTYLE3_CLASS} > li:nth-child(2n)
@@ -393,6 +399,12 @@ ${DARKMODE_SELECTOR_VALUE}
 {
   background-color: ${vars.hov.asVar()};
   transition: background-color 0.250s;
+}
+
+.${CODETYPE_CLASS}.${MENUDISABLED_CLASS}
+{
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .${ROOT_CLASS} > span > *
