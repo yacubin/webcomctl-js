@@ -2,9 +2,9 @@ import { BaseControl, NQDOM } from "webnetq-js";
 import { ROOT_CLASS, ROOT_HTML, MENU_ITEM_HTML, PSNT_ITEM_HTML, CODETYPE_CLASS, DOWNLOAD_CLASS, MENULIST_CLASS, PSNTLIST_CLASS,
   CTSHOW_CLASS, PSNTACTV_CLASS, MENUTEXT_CLASS, PSNTTEXT_CLASS, PERENTMENU_CLASS, MENUNAME_CLASS, MENU_LIST_HTML,
   MENUSTYLE1_CLASS, MENUSTYLE2_CLASS, MENUSTYLE3_CLASS, MENUSTYLE4_CLASS, PROPERTIES_CLASS, PROPERTIES2_CLASS,
-  PROPERTIES_SHOW_CLASS, CSS } from "./template.node";
+  PROPERTIES_SHOW_CLASS, MENUDISABLED_CLASS, CSS } from "./template.node";
 
-type MenuStyle = "ST1" | "ST2" | "ST3" | "ST4";
+export type MenuStyle = "ST1" | "ST2" | "ST3" | "ST4";
 function typeToStyleClass(type: MenuStyle)
 {
   switch (type) {
@@ -28,6 +28,17 @@ interface MenuEvent {
 interface MenuItem {
   text?: string;
   onclick?: (event: MenuEvent) => void;
+};
+
+export interface MenuList {
+  /** Root element of the menu */
+  readonly element: HTMLElement;
+  /** Text shown on the menu header */
+  text: string;
+  /** Disabled menu ignores clicks and is shown dimmed */
+  disabled: boolean;
+  /** Replace the menu items, optionally changing the menu style */
+  setItems(items: MenuItem[], style?: MenuStyle): void;
 };
 
 interface PresentationEvent extends MouseEvent {
@@ -111,35 +122,60 @@ export class Control extends BaseControl {
     }
   }
 
-  public addMenuList(text: string, style: MenuStyle, items: MenuItem[]) {
+  /**
+   * Add a menu to the left side of the panel.
+   * @param text Text of the menu header
+   * @param style Menu style. 'ST4' with no items is shown as a button
+   * @param items Menu items
+   * @param onclick Called on a click on the menu header (e.g. for a button)
+   */
+  public addMenuList(text: string, style: MenuStyle, items: MenuItem[], onclick?: (event: MenuEvent) => void): MenuList | undefined {
     if (!this._parentMenuElm)
-      return;
+      return undefined;
 
     const menuRootElm = NQDOM.createElement(MENU_LIST_HTML) as HTMLElement;
     const menuNameElm = NQDOM.getElementByClassName(menuRootElm, MENUNAME_CLASS);
-    if (menuNameElm) {
-      menuNameElm.textContent = text;
-    }
-
-    const codetypeElm = NQDOM.getElementByClassName(menuRootElm, CODETYPE_CLASS);
-    if (codetypeElm) {
-      let codetypeIsShow = false;
-      codetypeElm.addEventListener('click', e => {
-        codetypeIsShow = codetypeElm.classList.toggle(CTSHOW_CLASS);
-        codetypeVisibleChanged = true;
-      });
-
-      let codetypeVisibleChanged = false;
-      window.addEventListener('click', e => {
-        if (!codetypeVisibleChanged && codetypeIsShow)
-          codetypeElm.classList.remove(CTSHOW_CLASS);
-        codetypeVisibleChanged = false;
-      });
-    }
-
     const menuListElm = NQDOM.getElementByClassName(menuRootElm, MENULIST_CLASS);
-    if (menuListElm) {
+
+    const codetypeElm = NQDOM.getElementByClassName(menuRootElm, CODETYPE_CLASS) || menuRootElm;
+    let codetypeIsShow = false;
+    let codetypeVisibleChanged = false;
+    codetypeElm.addEventListener('click', e => {
+      // A disabled menu or a menu without items (a button) never opens
+      if (codetypeElm.classList.contains(MENUDISABLED_CLASS) || !menuListElm?.children.length)
+        return;
+      codetypeIsShow = codetypeElm.classList.toggle(CTSHOW_CLASS);
+      codetypeVisibleChanged = true;
+    });
+    window.addEventListener('click', e => {
+      if (!codetypeVisibleChanged && codetypeIsShow) {
+        codetypeElm.classList.remove(CTSHOW_CLASS);
+        codetypeIsShow = false;
+      }
+      codetypeVisibleChanged = false;
+    });
+
+    const headerElm = codetypeElm.firstElementChild as HTMLElement | null;
+    if (onclick && headerElm) {
+      headerElm.addEventListener('click', event => {
+        if (!codetypeElm.classList.contains(MENUDISABLED_CLASS))
+          onclick({ baseEvent: event, text: menuNameElm?.textContent || undefined });
+      });
+    }
+
+    const setStyle = (style: MenuStyle) => {
+      if (!menuListElm)
+        return;
+      for (const iter of [ MENUSTYLE1_CLASS, MENUSTYLE2_CLASS, MENUSTYLE3_CLASS, MENUSTYLE4_CLASS ])
+        menuListElm.classList.remove(iter);
       menuListElm.classList.add(typeToStyleClass(style));
+    };
+
+    const setItems = (items: MenuItem[], style?: MenuStyle) => {
+      if (!menuListElm)
+        return;
+      style && setStyle(style);
+      menuListElm.replaceChildren();
       for (const params of items) {
         const itemElm = NQDOM.createElement(MENU_ITEM_HTML) as HTMLElement;
         const textElm = NQDOM.getElementByClassName(itemElm, MENUTEXT_CLASS);
@@ -152,9 +188,34 @@ export class Control extends BaseControl {
         }
         menuListElm.appendChild(itemElm);
       }
-    }
+    };
+
+    setStyle(style);
+    menuNameElm && (menuNameElm.textContent = text);
+    setItems(items);
 
     this._parentMenuElm.appendChild(menuRootElm);
+
+    return {
+      element: menuRootElm,
+      get text() {
+        return menuNameElm?.textContent || "";
+      },
+      set text(value: string) {
+        menuNameElm && (menuNameElm.textContent = value);
+      },
+      get disabled() {
+        return codetypeElm.classList.contains(MENUDISABLED_CLASS);
+      },
+      set disabled(value: boolean) {
+        codetypeElm.classList.toggle(MENUDISABLED_CLASS, value);
+        if (value) {
+          codetypeElm.classList.remove(CTSHOW_CLASS);
+          codetypeIsShow = false;
+        }
+      },
+      setItems,
+    };
   }
 
   public addPresentationItem(params: PresentationItemParams) {

@@ -14,11 +14,10 @@
     "./control/*": "./dist/control/*.mjs"
   },
   "scripts": {
-    "build:base:dbg": "webpack --config webpack.config.mjs --mode development",
-    "build:base:rls": "webpack --config webpack.config.mjs --mode production",
-
-    "build:dbg": "node ./build.mjs",
-    "build:rls": "node ./build.mjs"
+    "build:base:debug": "webpack --config webpack.config.mjs --mode development",
+    "build:base:release": "webpack --config webpack.config.mjs --mode production",
+    "build:debug": "node ./build.mjs",
+    "build:release": "node ./build.mjs"
   },
   "repository": {
     "type": "git",
