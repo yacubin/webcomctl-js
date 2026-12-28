@@ -40,8 +40,4 @@ export abstract class PanelControl extends BaseControl {
     element.classList.toggle(WARN, status === "warn");
     element.textContent = text;
   }
-
-  public setReport(text: string) {
-    this.setText(this.cls.REPORT, text);
-  }
 };

@@ -25,10 +25,6 @@ export const ROOT_HTML = _html(`
     <div class="${cls.CARD}">
       <div class="${cls.STATUS}"></div>
       <div class="${cls.FIELD}">
-        <div class="${cls.LABEL}">Verification report</div>
-        <div class="${cls.OUTPUT} ${cls.REPORT}"></div>
-      </div>
-      <div class="${cls.FIELD}">
         <div class="${cls.LABEL}">Claims breakdown</div>
         <div class="${cls.OUTPUT} ${cls.CODE} ${cls.CLAIMS}"></div>
       </div>

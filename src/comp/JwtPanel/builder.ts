@@ -42,7 +42,6 @@ export function template(name: string) {
     VALID: name + "-VALID_CLASS",
     INVALID: name + "-INVALID_CLASS",
     WARN: name + "-WARN_CLASS",
-    REPORT: name + "-REPORT_CLASS",
     CLAIMS: name + "-CLAIMS_CLASS",
   });
 
