@@ -19,7 +19,6 @@ export const ROOT_HTML = _html(`
   </div>
   <div class="${cls.RESULTS}">
     <div class="${cls.CARD}">
-      <div class="${cls.STATUS}"></div>
       <div class="${cls.FIELD}">
         <div class="${cls.LABEL}"><span class="${cls.DOT} ${cls.HEADER}"></span>Header</div>
         <div class="${cls.OUTPUT} ${cls.CODE}" data-output="header"></div>
@@ -32,6 +31,7 @@ export const ROOT_HTML = _html(`
         <div class="${cls.LABEL}"><span class="${cls.DOT} ${cls.SIGNATURE}"></span>Signature (raw)</div>
         <div class="${cls.OUTPUT} ${cls.CODE}" data-output="signature"></div>
       </div>
+      <div class="${cls.STATUS}"></div>
     </div>
   </div>
 </div>
