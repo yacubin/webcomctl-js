@@ -34,10 +34,6 @@ export const ROOT_HTML = _html(`
         <div class="${cls.OUTPUT} ${cls.CODE} ${cls.TOKEN}"><span class="${cls.HEADER}"></span><span class="${cls.PAYLOAD}"></span><span class="${cls.SIGNATURE}"></span></div>
       </div>
       <div class="${cls.STATUS}"></div>
-      <div class="${cls.FIELD}">
-        <div class="${cls.LABEL}">AI summary</div>
-        <div class="${cls.OUTPUT} ${cls.REPORT}"></div>
-      </div>
     </div>
   </div>
 </div>
