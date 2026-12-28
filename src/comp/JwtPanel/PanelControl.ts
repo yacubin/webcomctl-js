@@ -2,6 +2,8 @@ import { BaseControl, NQDOM } from "webnetq-js";
 
 type Status = "idle" | "valid" | "invalid" | "warn";
 
+const MAX_INPUT_HEIGHT = 480; // px, a longer text is scrolled
+
 // Behaviour shared by the JwtDecode, JwtEncode and JwtVerify panels
 export abstract class PanelControl extends BaseControl {
   protected abstract get cls(): { [name: string]: string };
@@ -18,8 +20,37 @@ export abstract class PanelControl extends BaseControl {
     this.find(className).addEventListener("click", handler);
   }
 
+  // Textareas follow the height of their text
+  protected initInputs() {
+    this.element.addEventListener("input", ({ target }) => {
+      if (target instanceof HTMLTextAreaElement)
+        this._fitInput(target);
+    });
+  }
+
+  protected setInput(input: HTMLTextAreaElement, value: string) {
+    input.value = value;
+    this._fitInput(input);
+  }
+
+  private _fitInput(input: HTMLTextAreaElement) {
+    // A hidden panel has no layout, setActive fits it later
+    if (!input.offsetParent)
+      return;
+
+    // Hold the parent height while measuring, otherwise the page may jump
+    const parent = input.parentElement!;
+    parent.style.minHeight = `${parent.offsetHeight}px`;
+    input.style.height = "auto";
+    const border = input.offsetHeight - input.clientHeight;
+    input.style.height = `${Math.min(input.scrollHeight + border, MAX_INPUT_HEIGHT)}px`;
+    parent.style.minHeight = "";
+  }
+
   public setActive(active: boolean) {
     this.element.classList.toggle(this.cls.ACTIVE, active);
+    if (active)
+      this.element.querySelectorAll("textarea").forEach(input => this._fitInput(input));
   }
 
   public setLoading(loading: boolean) {

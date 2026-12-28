@@ -27,6 +27,7 @@ export class Control extends PanelControl {
 
   protected _init() {
     this.registerEvent(DECODE_EVENT, DEMO_EVENT);
+    this.initInputs();
     this.onClick(CLS.SUBMIT, () => this.dispatchEvent(DECODE_EVENT, { token: this.token }));
     this.onClick(CLS.DEMO, () => this.dispatchEvent(DEMO_EVENT, {}));
   }
@@ -36,7 +37,7 @@ export class Control extends PanelControl {
   }
 
   public set token(value: string) {
-    this.find<HTMLTextAreaElement>(CLS.TOKEN).value = value;
+    this.setInput(this.find<HTMLTextAreaElement>(CLS.TOKEN), value);
   }
 
   public setParts(parts: { header: string, payload: string, signature: string }) {

@@ -178,6 +178,8 @@ export function template(name: string) {
 
   .${cls.OUTPUT} {
     min-height: 60px;
+    max-height: 480px;
+    overflow-y: auto;
     box-sizing: border-box;
     padding: 12px 14px;
     font-size: 13px;

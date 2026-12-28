@@ -27,6 +27,7 @@ export class Control extends PanelControl {
 
   protected _init() {
     this.registerEvent(ENCODE_EVENT, DEMO_EVENT);
+    this.initInputs();
     this.onClick(CLS.SUBMIT, () => this.dispatchEvent(ENCODE_EVENT, this.values));
     this.onClick(CLS.DEMO, () => this.dispatchEvent(DEMO_EVENT, {}));
     this.onClick(CLS.COPY, () => this._copy());
@@ -45,8 +46,8 @@ export class Control extends PanelControl {
   }
 
   public set values({ header, payload, secret }: { header: string, payload: string, secret: string }) {
-    this._input("header").value = header;
-    this._input("payload").value = payload;
+    this.setInput(this._input("header"), header);
+    this.setInput(this._input("payload"), payload);
     this.find<HTMLInputElement>(CLS.SECRET).value = secret;
   }
 
