@@ -10,7 +10,7 @@ export const classList = {
 };
 
 export function createElement(document: HTMLDocument): HTMLElement {
-  return NQDOM.createElement(ROOT_HTML, document) as HTMLElement;
+  return NQDOM.fromHiccup(ROOT_HTML, document) as HTMLElement;
 }
 
 export function initRules(styleSheet: CSSStyleSheet): void {

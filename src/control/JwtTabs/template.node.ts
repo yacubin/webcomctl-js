@@ -1,6 +1,7 @@
 import ControlMaker from "@/lib/ControlMaker";
 import { representClassNames } from "@/lib/CSSHelper";
 import { DARKMODE_SELECTOR_VALUE } from "@/lib/DarkMode";
+import { _html, _css } from "@/lib/TemplateHelper";
 
 export const ROOT_CLASS: string   = representClassNames("JwtTabs-ROOT_CLASS");
 export const TAB_CLASS: string    = representClassNames("JwtTabs-TAB_CLASS");
@@ -18,15 +19,15 @@ const vars = mk.newCSSVariableMap({
 const RADIUS_SM = "6px";
 const SANS = "'Inter', system-ui, -apple-system, sans-serif";
 
-export const ROOT_HTML = `
+export const ROOT_HTML = _html(`
 <div class="${ROOT_CLASS}">
   <button type="button" class="${TAB_CLASS} ${ACTIVE_CLASS}" data-tab="decode">Decode</button>
   <button type="button" class="${TAB_CLASS}" data-tab="encode">Encode</button>
   <button type="button" class="${TAB_CLASS}" data-tab="verify">Verify</button>
 </div>
-`;
+`);
 
-export const CSS = [
+export const CSS = _css([
 `:root
 {
   ${vars.toString(0)};
@@ -66,4 +67,4 @@ export const CSS = [
   color: ${vars.TEXT1.asVar()};
   box-shadow: 0 1px 3px rgba(0,0,0,.4);
 }`,
-];
+]);
