@@ -43,6 +43,10 @@ export class Control extends PanelControl {
     return this.find<HTMLInputElement>(CLS.SECRET).value;
   }
 
+  public set secret(value: string) {
+    this.find<HTMLInputElement>(CLS.SECRET).value = value;
+  }
+
   public setClaims(text: string) {
     this.setText(CLS.CLAIMS, text);
   }
