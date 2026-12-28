@@ -46,6 +46,7 @@ async function buildResult(loaderContext, source) {
   const config = await configModule.default(argv.env, argv);
 
   config.target = "node";
+  config.externals = { ...config.externals, jsdom: "jsdom" };
   config.mode = loaderContext.mode;
   config.entry = loaderContext.resourcePath;
   config.output.path = outputPath;
